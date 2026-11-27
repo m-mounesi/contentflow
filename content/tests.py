@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from django.db import IntegrityError, transaction
+from django.db.models.deletion import ProtectedError
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -18,6 +19,48 @@ class CategoryModelTests(TestCase):
 
         self.assertEqual(str(category), "Technology")
 
+    def test_category_name_must_be_unique(self):
+        Category.objects.create(
+            name="Technology",
+            slug="technology",
+        )
+
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                Category.objects.create(
+                    name="Technology",
+                    slug="tech",
+                )
+
+    def test_category_slug_must_be_unique(self):
+        Category.objects.create(
+            name="Technology",
+            slug="technology",
+        )
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                Category.objects.create(
+                    name="Tech",
+                    slug="technology",
+                )
+
+    def test_category_cannot_be_deleted_when_it_has_articles(self):
+        category= Category.objects.create(
+                    name="Technology",
+                    slug="technology",
+                )
+        
+        defaults = {
+                    "title": "Test Article",
+                    "slug": "test-article",
+                    "body": "Article content.",
+                    "category": category,
+                }
+        Article.objects.create(**defaults)
+
+        with self.assertRaises(ProtectedError):
+            category.delete()
+        
 
 class ArticleModelsTests(TestCase):
     def setUp(self):

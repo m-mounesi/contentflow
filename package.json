@@ -1,0 +1,11 @@
+{
+  "scripts": {
+    "dev:css": "tailwindcss -i ./content/static/content/css/tailwind-source.css -o ./content/static/content/css/tailwind.css --watch",
+    "build:css": "tailwindcss -i ./content/static/content/css/tailwind-source.css -o ./content/static/content/css/tailwind.css --minify",
+    "build": "npm run build:css",
+    "build:production": "npm run build:css"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  }
+}

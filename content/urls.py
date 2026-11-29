@@ -9,5 +9,5 @@ urlpatterns = [
     path("", main_page, name="home"),
     path("articles/", article_list, name="article_list"),
     path("articles/<slug:slug>/", article_detail, name="article_detail"),
-    path("categories/<slug:slug>", category_detail, name= "category_detail"),
+    path("categories/<slug:slug>/", category_detail, name= "category_detail"),
 ]

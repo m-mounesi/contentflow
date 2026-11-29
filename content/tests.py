@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from django.db import IntegrityError, transaction
+from django.db.models.deletion import ProtectedError
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -18,6 +19,48 @@ class CategoryModelTests(TestCase):
 
         self.assertEqual(str(category), "Technology")
 
+    def test_category_name_must_be_unique(self):
+        Category.objects.create(
+            name="Technology",
+            slug="technology",
+        )
+
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                Category.objects.create(
+                    name="Technology",
+                    slug="tech",
+                )
+
+    def test_category_slug_must_be_unique(self):
+        Category.objects.create(
+            name="Technology",
+            slug="technology",
+        )
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                Category.objects.create(
+                    name="Tech",
+                    slug="technology",
+                )
+
+    def test_category_cannot_be_deleted_when_it_has_articles(self):
+        category= Category.objects.create(
+                    name="Technology",
+                    slug="technology",
+                )
+        
+        defaults = {
+                    "title": "Test Article",
+                    "slug": "test-article",
+                    "body": "Article content.",
+                    "category": category,
+                }
+        Article.objects.create(**defaults)
+
+        with self.assertRaises(ProtectedError):
+            category.delete()
+        
 
 class ArticleModelsTests(TestCase):
     def setUp(self):
@@ -232,16 +275,18 @@ class ArticleViewTests(TestCase):
     def test_article_list_pagination(self):
         Article.objects.all().delete()
 
-        Article.objects.bulk_create([
-            Article(
-                title=f"Article {i}",
-                slug=f"article-{i}",
-                body="Test body",
-                category=self.category,
-                status=Article.Status.PUBLISHED,
-            )
-            for i in range(12)
-        ])
+        Article.objects.bulk_create(
+            [
+                Article(
+                    title=f"Article {i}",
+                    slug=f"article-{i}",
+                    body="Test body",
+                    category=self.category,
+                    status=Article.Status.PUBLISHED,
+                )
+                for i in range(12)
+            ]
+        )
 
         response = self.client.get(reverse("content:article_list"))
 
@@ -280,20 +325,14 @@ class ArticleViewTests(TestCase):
 
     def test_category_detail_shows_published_articles_from_that_category(self):
         response = self.client.get(
-                    reverse(
-                        "content:category_detail", 
-                        kwargs={"slug": self.category.slug}
-                )
-            )
+            reverse("content:category_detail", kwargs={"slug": self.category.slug})
+        )
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, self.published_article.title)
 
     def test_category_detail_does_not_show_draft_articles(self):
         response = self.client.get(
-            reverse(
-                "content:category_detail", 
-                kwargs={"slug": self.category.slug}
-            )
+            reverse("content:category_detail", kwargs={"slug": self.category.slug})
         )
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, self.draft_article.title)
@@ -308,28 +347,21 @@ class ArticleViewTests(TestCase):
             title="third Article",
             slug="third-article",
             body="third published content.",
-            category= other_category,
+            category=other_category,
             status=Article.Status.PUBLISHED,
             published_at=now - timedelta(days=1),
         )
         response = self.client.get(
-            reverse(
-                "content:category_detail",
-                kwargs={"slug": self.category.slug}
-            )
+            reverse("content:category_detail", kwargs={"slug": self.category.slug})
         )
-        self.assertEqual(response.status_code, 200 )
+        self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, other_article.title)
-
 
     def test_missing_category_returns_404(self):
         response = self.client.get(
-            reverse(
-                "content:category_detail",
-                kwargs={"slug": "does-not-exist"}
-            )
-    )
-        
+            reverse("content:category_detail", kwargs={"slug": "does-not-exist"})
+        )
+
         self.assertEqual(response.status_code, 404)
 
     def test_category_returns_200_with_no_articles(self):
@@ -337,9 +369,8 @@ class ArticleViewTests(TestCase):
             name="Empty-cat",
             slug="empty-cat",
         )
-        response= self.client.get(reverse("content:category_detail",
-                          kwargs= {"slug": empty_category.slug}
-            )
+        response = self.client.get(
+            reverse("content:category_detail", kwargs={"slug": empty_category.slug})
         )
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "مقاله ای در این دسته بندی منتشر نشده است.")

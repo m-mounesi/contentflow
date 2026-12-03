@@ -64,7 +64,7 @@ These colors are the single source of truth for the website.
 
 **Primary font stack:**
 
-`Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`
+`ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif`
 
 **Monospace font stack:**
 

@@ -1,0 +1,28 @@
+<article class="group glass rounded-ds-lg shadow-card p-6 md:p-8 flex flex-col transition-all duration-300 hover:shadow-card-hover hover:-translate-y-1">
+  <div class="flex items-center justify-between">
+    <span class="inline-flex w-fit items-center rounded-full bg-accent-soft text-accent text-[11px] font-semibold px-3 py-1">
+      {{ article.category.name }}
+    </span>
+    <span class="text-xs font-mono text-muted">{{ forloop.counter|stringformat:"02d" }}</span>
+  </div>
+  <h2 class="mt-4 text-xl md:text-[22px] font-bold leading-snug tracking-tight text-ink">
+    <a href="{% url 'content:article_detail' slug=article.slug %}" class="focus-ring rounded-sm hover:text-accent transition-colors break-words">
+      {{ article.title }}
+    </a>
+  </h2>
+  <p class="mt-3 text-sm leading-relaxed text-muted line-clamp-3">
+    {{ article.body|striptags|truncatewords:24 }}
+  </p>
+  <div class="mt-auto flex items-center justify-between border-t border-white/60 pt-4">
+    {% if article.published_at %}
+      <time datetime="{{ article.published_at|date:'c' }}" class="text-xs text-muted">
+        {{ article.published_at|date:"M j, Y" }}
+      </time>
+    {% endif %}
+    <a href="{% url 'content:article_detail' slug=article.slug %}"
+       aria-label="خواندن {{ article.title }}"
+       class="focus-ring inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/60 text-accent group-hover:bg-accent group-hover:text-white transition-all">
+      <span aria-hidden="true">←</span>
+    </a>
+  </div>
+</article>

@@ -131,7 +131,7 @@
       <div class="mx-auto max-w-[1120px]">
         <div class="glass rounded-ds-lg shadow-card">
           <div class="flex h-[70px] md:h-[82px] items-center justify-between px-5 sm:px-6">
-            <a href="{% url 'content:home' %}" class="focus-ring rounded-md text-xl md:text-2xl font-black tracking-tight text-ink" aria-label="ContentFlow home">
+            <a href="{% url 'content:home' %}" class="focus-ring -my-2 inline-flex min-h-11 flex-row-reverse items-center rounded-md text-xl md:text-2xl font-black tracking-tight text-ink md:my-0 md:min-h-0" aria-label="ContentFlow home">
               Content<span class="text-accent">Flow</span>
             </a>
 
@@ -142,7 +142,7 @@
             </nav>
 
             <button id="menuToggle" type="button" aria-label="باز کردن منو" aria-expanded="false"
-                    class="focus-ring md:hidden inline-flex h-10 w-10 items-center justify-center rounded-ds-md text-ink hover:bg-white/50 transition-colors">
+                    class="focus-ring md:hidden inline-flex h-11 w-11 items-center justify-center rounded-ds-md text-ink hover:bg-white/50 transition-colors">
               <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                 <line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/>
               </svg>
@@ -151,9 +151,9 @@
 
           <div id="mobileMenu" class="hidden md:hidden border-t border-white/50 px-4 py-3">
             <nav class="flex flex-col gap-1 text-sm font-medium" aria-label="Mobile navigation">
-              <a href="{% url 'content:home' %}#latest-articles" class="rounded-ds-md px-3 py-2.5 text-text/80 hover:bg-white/60 hover:text-accent transition-colors">تازه‌ها</a>
-              <a href="{% url 'content:article_list' %}" class="rounded-ds-md px-3 py-2.5 text-text/80 hover:bg-white/60 hover:text-accent transition-colors">آرشیو مقالات</a>
-              <a href="#site-footer" class="rounded-ds-md px-3 py-2.5 text-text/80 hover:bg-white/60 hover:text-accent transition-colors">درباره</a>
+              <a href="{% url 'content:home' %}#latest-articles" class="flex min-h-11 items-center rounded-ds-md px-3 py-2.5 text-text/80 hover:bg-white/60 hover:text-accent transition-colors">تازه‌ها</a>
+              <a href="{% url 'content:article_list' %}" class="flex min-h-11 items-center rounded-ds-md px-3 py-2.5 text-text/80 hover:bg-white/60 hover:text-accent transition-colors">آرشیو مقالات</a>
+              <a href="#site-footer" class="flex min-h-11 items-center rounded-ds-md px-3 py-2.5 text-text/80 hover:bg-white/60 hover:text-accent transition-colors">درباره</a>
             </nav>
           </div>
         </div>
@@ -170,7 +170,7 @@
       <div class="mx-auto max-w-[1120px] px-5 lg:px-8 py-12 md:py-16">
         <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-8 md:gap-12">
           <div class="max-w-sm">
-            <a href="{% url 'content:home' %}" class="focus-ring inline-block rounded-md text-2xl font-black tracking-tight text-white">
+            <a href="{% url 'content:home' %}" class="focus-ring -my-1.5 inline-flex min-h-11 flex-row-reverse items-center rounded-md text-2xl font-black tracking-tight text-white md:my-0 md:min-h-0">
               Content<span class="text-accent-soft">Flow</span>
             </a>
             <p class="mt-4 text-sm leading-relaxed text-white/60">
@@ -178,9 +178,9 @@
             </p>
           </div>
           <nav class="flex flex-wrap gap-x-8 gap-y-3 text-sm" aria-label="ناوبری پاورقی">
-            <a href="{% url 'content:home' %}#latest-articles" class="focus-ring rounded-sm hover:text-white transition-colors">تازه‌ها</a>
-            <a href="{% url 'content:article_list' %}" class="focus-ring rounded-sm hover:text-white transition-colors">آرشیو مقالات</a>
-            <a href="#site-footer" class="focus-ring rounded-sm hover:text-white transition-colors">درباره</a>
+            <a href="{% url 'content:home' %}#latest-articles" class="focus-ring -my-3 inline-flex min-h-11 min-w-11 items-center rounded-sm hover:text-white transition-colors md:my-0 md:min-h-0 md:min-w-0">تازه‌ها</a>
+            <a href="{% url 'content:article_list' %}" class="focus-ring -my-3 inline-flex min-h-11 min-w-11 items-center rounded-sm hover:text-white transition-colors md:my-0 md:min-h-0 md:min-w-0">آرشیو مقالات</a>
+            <a href="#site-footer" class="focus-ring -my-3 inline-flex min-h-11 min-w-11 items-center rounded-sm hover:text-white transition-colors md:my-0 md:min-h-0 md:min-w-0">درباره</a>
           </nav>
         </div>
         <div class="mt-10 pt-6 border-t border-white/10 flex flex-col md:flex-row md:items-center md:justify-between gap-2 text-xs text-white/40">

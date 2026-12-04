@@ -16,7 +16,7 @@
 
     <!-- Breadcrumbs -->
     <nav class="flex items-center gap-2 text-sm text-muted" aria-label="Breadcrumb">
-      <a href="{% url 'content:article_list' %}" class="focus-ring rounded-sm hover:text-accent transition-colors">مجله</a>
+      <a href="{% url 'content:article_list' %}" class="focus-ring -my-3 inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm hover:text-accent transition-colors md:my-0 md:min-h-0 md:min-w-0">مجله</a>
       <span aria-hidden="true" class="text-border">/</span>
       <span class="text-text">{% if article.category %}{{ article.category.name }}{% else %}مقاله{% endif %}</span>
     </nav>
@@ -58,7 +58,7 @@
     </footer>
 
     <!-- Back link -->
-    <a href="{% url 'content:article_list' %}" class="focus-ring mt-8 inline-flex items-center gap-2 rounded-md text-sm font-semibold text-accent hover:text-accent-hover transition-colors">
+    <a href="{% url 'content:article_list' %}" class="focus-ring mt-8 inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-semibold text-accent hover:text-accent-hover transition-colors md:min-h-0">
       <span aria-hidden="true">→</span>
       بازگشت به همه‌ی مقالات
     </a>

@@ -25,7 +25,7 @@
         <nav class="mt-10 flex flex-wrap items-center justify-center gap-2" aria-label="صفحه‌بندی مقالات">
           {% if page_obj.has_previous %}
             <a href="?page={{ page_obj.previous_page_number }}"
-               class="focus-ring rounded-ds-md bg-white/60 px-4 py-2 text-sm font-semibold text-text hover:bg-white/80 transition-colors"
+               class="focus-ring inline-flex min-h-11 items-center rounded-ds-md bg-white/60 px-4 py-2 text-sm font-semibold text-text hover:bg-white/80 transition-colors md:min-h-0"
                aria-label="صفحه قبلی">
               قبلی
             </a>
@@ -33,13 +33,13 @@
 
           {% for page_number in page_obj.paginator.page_range %}
             {% if page_number == page_obj.number %}
-              <span class="inline-flex h-10 min-w-10 items-center justify-center rounded-ds-md bg-accent px-3 text-sm font-semibold text-white"
+              <span class="inline-flex h-11 min-w-11 items-center justify-center rounded-ds-md bg-accent px-3 text-sm font-semibold text-white md:h-10 md:min-w-10"
                     aria-current="page">
                 {{ page_number }}
               </span>
             {% else %}
               <a href="?page={{ page_number }}"
-                 class="focus-ring inline-flex h-10 min-w-10 items-center justify-center rounded-ds-md bg-white/60 px-3 text-sm font-semibold text-text hover:bg-white/80 transition-colors"
+                 class="focus-ring inline-flex h-11 min-w-11 items-center justify-center rounded-ds-md bg-white/60 px-3 text-sm font-semibold text-text hover:bg-white/80 transition-colors md:h-10 md:min-w-10"
                  aria-label="صفحه {{ page_number }}">
                 {{ page_number }}
               </a>
@@ -48,7 +48,7 @@
 
           {% if page_obj.has_next %}
             <a href="?page={{ page_obj.next_page_number }}"
-               class="focus-ring rounded-ds-md bg-white/60 px-4 py-2 text-sm font-semibold text-text hover:bg-white/80 transition-colors"
+               class="focus-ring inline-flex min-h-11 items-center rounded-ds-md bg-white/60 px-4 py-2 text-sm font-semibold text-text hover:bg-white/80 transition-colors md:min-h-0"
                aria-label="صفحه بعدی">
               بعدی
             </a>

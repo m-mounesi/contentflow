@@ -329,6 +329,11 @@ class ArticleViewTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, self.published_article.title)
+        self.assertContains(response, "1 مقاله در این دسته‌بندی منتشر شده است.")
+        self.assertContains(
+            response,
+            f"مقالات منتشرشده در دسته‌بندی {self.category.name} در ContentFlow.",
+        )
 
     def test_category_detail_does_not_show_draft_articles(self):
         response = self.client.get(
@@ -373,4 +378,8 @@ class ArticleViewTests(TestCase):
             reverse("content:category_detail", kwargs={"slug": empty_category.slug})
         )
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "مقاله ای در این دسته بندی منتشر نشده است.")
+        self.assertContains(
+            response,
+            f"هنوز مقاله‌ای در دسته‌ی {empty_category.name} منتشر نشده است.",
+        )
+        self.assertContains(response, reverse("content:article_list"))

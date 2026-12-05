@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from django.db import IntegrityError, transaction
 from django.db.models.deletion import ProtectedError
@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.utils.dateformat import format as date_format
 
 from .models import Article, Category
+from .templatetags.article_formatting import _safe_link_target, render_article_body
 
 
 class CategoryModelTests(TestCase):
@@ -272,6 +273,16 @@ class ArticleViewTests(TestCase):
         self.assertContains(response, "Django Basics")
         self.assertNotContains(response, "Draft Article")
 
+    def test_article_list_shows_empty_state_and_home_link(self):
+        Article.objects.all().delete()
+
+        response = self.client.get(reverse("content:article_list"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "هنوز هیچ مقاله‌ای منتشر نشده است.")
+        self.assertContains(response, "در حال حاضر مقاله‌ی منتشرشده‌ای برای نمایش وجود ندارد.")
+        self.assertContains(response, reverse("content:home"))
+
     def test_article_list_pagination(self):
         Article.objects.all().delete()
 
@@ -308,6 +319,170 @@ class ArticleViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Django Basics")
         self.assertContains(response, "Introduction to Django.")
+        self.assertContains(
+            response,
+            reverse(
+                "content:category_detail",
+                kwargs={"slug": self.category.slug},
+            ),
+        )
+
+    def test_article_detail_renders_formatted_and_safe_content(self):
+        self.published_article.body = (
+            "# Django Basics\n\n"
+            "A **bold** paragraph with `inline()` and "
+            "[a safe link](https://example.com).\n\n"
+            "## Sections\n\n"
+            "- **First** item\n"
+            "- Second item\n\n"
+            "۱. One\n"
+            "۲. Two\n\n"
+            "```text\n"
+            "<script>alert(1)</script>\n"
+            "``\n\n"
+            "Raw HTML: <script>alert(2)</script>\n\n"
+            "Unsafe: [link](javascript:alert)"
+        )
+        self.published_article.save(update_fields=["body"])
+
+        response = self.client.get(
+            reverse("content:article_detail", kwargs={"slug": "django-basics"})
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            '<p>A <strong>bold</strong> paragraph with <code>inline()</code> and '
+            '<a href="https://example.com">a safe link</a>.</p>',
+            html=True,
+        )
+        self.assertContains(response, "<h2>Sections</h2>", html=True)
+        self.assertContains(
+            response,
+            "<ul><li><strong>First</strong> item</li><li>Second item</li></ul>",
+            html=True,
+        )
+        self.assertContains(response, "<ol><li>One</li><li>Two</li></ol>", html=True)
+        self.assertContains(
+            response,
+            "<pre><code>&lt;script&gt;alert(1)&lt;/script&gt;</code></pre>",
+            html=True,
+        )
+        self.assertContains(
+            response,
+            "<p>Raw HTML: &lt;script&gt;alert(2)&lt;/script&gt;</p>",
+            html=True,
+        )
+        self.assertNotContains(response, "<h2>Django Basics</h2>", html=True)
+        self.assertNotContains(response, 'href="javascript:alert"')
+
+    def test_safe_link_target_allows_supported_urls(self):
+        targets = (
+            "http://example.com/articles/",
+            "https://example.com/articles/",
+            "mailto:reader@example.com",
+            "articles/example/",
+            "../articles/example/",
+            "#article-heading",
+        )
+
+        for target in targets:
+            with self.subTest(target=target):
+                self.assertEqual(_safe_link_target(target), target)
+                self.assertIn(
+                    f'<a href="{target}">label</a>',
+                    str(render_article_body(f"[label]({target})")),
+                )
+
+    def test_safe_link_target_rejects_normalization_and_unsafe_schemes(self):
+        targets = (
+            r"\\evil.example",
+            r"/\evil.example",
+            r"\/evil.example",
+            r"//\evil.example",
+            r"//evil.example",
+            r"///evil.example",
+            " //evil.example",
+            "\t//evil.example",
+            "\njavascript:alert(1)",
+            "\x00javascript:alert(1)",
+            "java\nscript:alert(1)",
+            "java\tscript:alert(1)",
+            "java\x00script:alert(1)",
+            "\x01//evil.example",
+            " javascript:alert(1)",
+            "javascript:alert(1)",
+            "JaVaScRiPt:alert(1)",
+            "data:text/html,alert(1)",
+            "vbscript:alert(1)",
+        )
+
+        for target in targets:
+            with self.subTest(target=repr(target)):
+                self.assertIsNone(_safe_link_target(target))
+
+    def test_rejected_article_links_render_as_non_clickable_text(self):
+        targets = (
+            r"\\evil.example",
+            r"/\evil.example",
+            r"\/evil.example",
+            "//evil.example",
+            "javascript:alert(1)",
+            "data:text/html,alert(1)",
+            "vbscript:alert(1)",
+            "\x01javascript:alert(1)",
+            "java\x01script:alert(1)",
+        )
+        markdown = "\n\n".join(
+            f"[blocked-{index}]({target})"
+            for index, target in enumerate(targets)
+        )
+
+        rendered = str(render_article_body(markdown))
+
+        self.assertNotIn("<a ", rendered)
+        for index in range(len(targets)):
+            self.assertIn(f"blocked-{index}", rendered)
+
+    def test_article_dates_are_consistent_and_hide_same_day_updates(self):
+        published_at = timezone.make_aware(datetime(2024, 1, 2, 12, 0))
+        Article.objects.filter(pk=self.published_article.pk).update(
+            published_at=published_at,
+            updated_at=published_at + timedelta(hours=1),
+        )
+        detail_url = reverse(
+            "content:article_detail",
+            kwargs={"slug": self.published_article.slug},
+        )
+        archive_url = reverse("content:article_list")
+
+        detail_response = self.client.get(detail_url)
+        archive_response = self.client.get(archive_url)
+
+        self.assertContains(detail_response, "Jan 2, 2024")
+        self.assertNotContains(detail_response, "January 2, 2024")
+        self.assertNotContains(detail_response, "به‌روزرسانی")
+        self.assertContains(archive_response, "Jan 2, 2024")
+
+        Article.objects.filter(pk=self.published_article.pk).update(
+            updated_at=published_at + timedelta(days=1),
+        )
+        updated_response = self.client.get(detail_url)
+        self.assertContains(updated_response, "به‌روزرسانی Jan 3, 2024")
+
+    def test_article_excerpts_do_not_show_markdown_markers(self):
+        self.published_article.body = (
+            "# Django Basics\n\n## Main heading\n\nReadable article text."
+        )
+        self.published_article.save(update_fields=["body"])
+
+        response = self.client.get(reverse("content:article_list"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "# Django Basics")
+        self.assertNotContains(response, "## Main heading")
+        self.assertContains(response, "Main heading")
+        self.assertContains(response, "Readable article text.")
 
     def test_draft_article_detail_returns_404(self):
         response = self.client.get(
@@ -329,6 +504,11 @@ class ArticleViewTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, self.published_article.title)
+        self.assertContains(response, "1 مقاله در این دسته‌بندی منتشر شده است.")
+        self.assertContains(
+            response,
+            f"مقالات منتشرشده در دسته‌بندی {self.category.name} در ContentFlow.",
+        )
 
     def test_category_detail_does_not_show_draft_articles(self):
         response = self.client.get(
@@ -373,4 +553,8 @@ class ArticleViewTests(TestCase):
             reverse("content:category_detail", kwargs={"slug": empty_category.slug})
         )
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "مقاله ای در این دسته بندی منتشر نشده است.")
+        self.assertContains(
+            response,
+            f"هنوز مقاله‌ای در دسته‌ی {empty_category.name} منتشر نشده است.",
+        )
+        self.assertContains(response, reverse("content:article_list"))

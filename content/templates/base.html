@@ -11,16 +11,10 @@
     <meta name="description"
           content="{% block meta_description %}یادداشت‌هایی درباره فناوری، نرم‌افزار و ساختن چیزها.{% endblock %}">
 
-    <!-- Vazirmatn Font -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-
     <link rel="stylesheet" href="{% static 'content/css/tailwind.css' %}">
 
     <style>
       html, body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-      body { font-family: 'Vazirmatn', ui-sans-serif, system-ui, sans-serif; }
 
       .glass {
         background: rgba(255, 255, 255, 0.55);
@@ -72,10 +66,10 @@
       }
 
       /* ===== Article body typography ===== */
-.article-body { color: #242424; line-height: 1.85; font-size: 1.0625rem; }
-.article-body > * + * { margin-top: 1.35rem; }
-.article-body h2 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; color: #171717; margin-top: 2.25rem; line-height: 1.5; }
-.article-body h3 { font-size: 1.2rem; font-weight: 700; color: #171717; margin-top: 1.75rem; line-height: 1.6; }
+.article-body { color: #242424; line-height: 1.8; font-size: 1.0625rem; }
+.article-body > * + * { margin-top: 1.5rem; }
+.article-body h2 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; color: #171717; margin-top: 2rem; line-height: 1.5; }
+.article-body h3 { font-size: 1.2rem; font-weight: 700; color: #171717; margin-top: 1.5rem; line-height: 1.6; }
 .article-body a { color: #6258E8; text-decoration: underline; text-underline-offset: 3px; }
 .article-body a:hover { color: #4E45CC; }
 .article-body strong { color: #171717; font-weight: 700; }
@@ -96,7 +90,7 @@
   background: rgba(98, 88, 232, 0.10);
   color: #4E45CC;
   padding: 0.15em 0.45em;
-  border-radius: 6px;
+  border-radius: 8px;
   font-size: 0.92em;
   direction: ltr;
   display: inline-block;
@@ -105,7 +99,7 @@
   background: #191A22;
   color: #F2F2F5;
   border-radius: 14px;
-  padding: 1.1rem 1.25rem;
+  padding: 1rem 1.5rem;
   overflow-x: auto;
   direction: ltr;
   text-align: left;
@@ -121,9 +115,9 @@
     </style>
 </head>
 
-<body class="min-h-screen flex flex-col bg-bg text-text font-sans antialiased overflow-x-hidden">
+<body class="min-h-screen flex flex-col bg-bg text-text font-sans leading-[1.7] antialiased overflow-x-hidden">
 
-    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:right-3 focus:z-[100] focus:rounded-md focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white">پرش به محتوا</a>
+    <a id="skip-to-content" href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:right-3 focus:z-[100] focus:rounded-md focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white">پرش به محتوا</a>
 
     <!-- Global decorative blobs -->
     <div class="site-blobs" aria-hidden="true">
@@ -133,11 +127,11 @@
     </div>
 
     <!-- ============ Header ============ -->
-    <header class="sticky top-0 z-50 px-4 sm:px-5 lg:px-8 pt-4">
+    <header class="px-5 lg:px-8 pt-4">
       <div class="mx-auto max-w-[1120px]">
         <div class="glass rounded-ds-lg shadow-card">
-          <div class="flex h-16 md:h-[72px] items-center justify-between px-4 sm:px-6">
-            <a href="{% url 'content:home' %}" class="focus-ring rounded-md text-xl md:text-2xl font-black tracking-tight text-ink" aria-label="ContentFlow home">
+          <div class="flex h-[70px] md:h-[82px] items-center justify-between px-5 sm:px-6">
+            <a href="{% url 'content:home' %}" class="focus-ring -my-2 inline-flex min-h-11 flex-row-reverse items-center rounded-md text-xl md:text-2xl font-black tracking-tight text-ink md:my-0 md:min-h-0" aria-label="ContentFlow home">
               Content<span class="text-accent">Flow</span>
             </a>
 
@@ -147,8 +141,8 @@
               <a href="#site-footer" class="focus-ring rounded-md text-text/80 hover:text-accent transition-colors">درباره</a>
             </nav>
 
-            <button id="menuToggle" type="button" aria-label="باز کردن منو" aria-expanded="false"
-                    class="focus-ring md:hidden inline-flex h-10 w-10 items-center justify-center rounded-ds-md text-ink hover:bg-white/50 transition-colors">
+            <button id="menuToggle" type="button" aria-label="منوی اصلی" aria-expanded="false"
+                    class="focus-ring md:hidden inline-flex h-11 w-11 items-center justify-center rounded-ds-md text-ink hover:bg-white/50 transition-colors">
               <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                 <line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/>
               </svg>
@@ -157,9 +151,9 @@
 
           <div id="mobileMenu" class="hidden md:hidden border-t border-white/50 px-4 py-3">
             <nav class="flex flex-col gap-1 text-sm font-medium" aria-label="Mobile navigation">
-              <a href="{% url 'content:home' %}#latest-articles" class="rounded-ds-md px-3 py-2.5 text-text/80 hover:bg-white/60 hover:text-accent transition-colors">تازه‌ها</a>
-              <a href="{% url 'content:article_list' %}" class="rounded-ds-md px-3 py-2.5 text-text/80 hover:bg-white/60 hover:text-accent transition-colors">آرشیو مقالات</a>
-              <a href="#site-footer" class="rounded-ds-md px-3 py-2.5 text-text/80 hover:bg-white/60 hover:text-accent transition-colors">درباره</a>
+              <a href="{% url 'content:home' %}#latest-articles" class="flex min-h-11 items-center rounded-ds-md px-3 py-2.5 text-text/80 hover:bg-white/60 hover:text-accent transition-colors">تازه‌ها</a>
+              <a href="{% url 'content:article_list' %}" class="flex min-h-11 items-center rounded-ds-md px-3 py-2.5 text-text/80 hover:bg-white/60 hover:text-accent transition-colors">آرشیو مقالات</a>
+              <a href="#site-footer" class="flex min-h-11 items-center rounded-ds-md px-3 py-2.5 text-text/80 hover:bg-white/60 hover:text-accent transition-colors">درباره</a>
             </nav>
           </div>
         </div>
@@ -167,7 +161,7 @@
     </header>
 
     <!-- ============ Main ============ -->
-    <main id="main-content" class="flex-1">
+    <main id="main-content" tabindex="-1" class="flex-1">
         {% block content %}{% endblock %}
     </main>
 
@@ -176,7 +170,7 @@
       <div class="mx-auto max-w-[1120px] px-5 lg:px-8 py-12 md:py-16">
         <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-8 md:gap-12">
           <div class="max-w-sm">
-            <a href="{% url 'content:home' %}" class="focus-ring inline-block rounded-md text-2xl font-black tracking-tight text-white">
+            <a href="{% url 'content:home' %}" class="focus-ring -my-1.5 inline-flex min-h-11 flex-row-reverse items-center rounded-md text-2xl font-black tracking-tight text-white md:my-0 md:min-h-0">
               Content<span class="text-accent-soft">Flow</span>
             </a>
             <p class="mt-4 text-sm leading-relaxed text-white/60">
@@ -184,61 +178,124 @@
             </p>
           </div>
           <nav class="flex flex-wrap gap-x-8 gap-y-3 text-sm" aria-label="ناوبری پاورقی">
-            <a href="{% url 'content:home' %}#latest-articles" class="focus-ring rounded-sm hover:text-white transition-colors">تازه‌ها</a>
-            <a href="{% url 'content:article_list' %}" class="focus-ring rounded-sm hover:text-white transition-colors">آرشیو مقالات</a>
-            <a href="#" class="focus-ring rounded-sm hover:text-white transition-colors">درباره</a>
+            <a href="{% url 'content:home' %}#latest-articles" class="focus-ring -my-3 inline-flex min-h-11 min-w-11 items-center rounded-sm hover:text-white transition-colors md:my-0 md:min-h-0 md:min-w-0">تازه‌ها</a>
+            <a href="{% url 'content:article_list' %}" class="focus-ring -my-3 inline-flex min-h-11 min-w-11 items-center rounded-sm hover:text-white transition-colors md:my-0 md:min-h-0 md:min-w-0">آرشیو مقالات</a>
+            <a href="#site-footer" class="focus-ring -my-3 inline-flex min-h-11 min-w-11 items-center rounded-sm hover:text-white transition-colors md:my-0 md:min-h-0 md:min-w-0">درباره</a>
           </nav>
         </div>
-        <div class="mt-10 pt-6 border-t border-white/10 flex flex-col md:flex-row md:items-center md:justify-between gap-2 text-xs text-white/40">
+        <div class="mt-10 pt-6 border-t border-white/10 flex flex-col md:flex-row md:items-center md:justify-between gap-2 text-xs text-white/50">
           <span>© {% now "Y" %} ContentFlow. همه حقوق محفوظ است.</span>
           <span>ساخته‌شده با دقت و سادگی.</span>
         </div>
       </div>
     </footer>
 
-    <!-- jQuery + global scripts -->
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- Global scripts -->
     <script>
-      $(function () {
-        var $menu = $('#mobileMenu');
-        var $toggle = $('#menuToggle');
+      const menu = document.getElementById('mobileMenu');
+      const toggle = document.getElementById('menuToggle');
+      let menuAnimation;
+      let menuExpanded = false;
 
-        // Mobile menu
-        $toggle.on('click', function () {
-          $menu.stop(true, true).slideToggle(180);
-          $toggle.attr('aria-expanded', function (_, v) { return v !== 'true'; });
-        });
+      function setMenuExpanded(expanded) {
+        const wasHidden = menu.classList.contains('hidden');
+        const currentHeight = wasHidden ? 0 : menu.getBoundingClientRect().height;
+        const currentStyle = window.getComputedStyle(menu);
+        const currentPaddingTop = wasHidden ? '0px' : currentStyle.paddingTop;
+        const currentPaddingBottom = wasHidden ? '0px' : currentStyle.paddingBottom;
 
-        // Smooth scroll for same-page anchors
-        $('a[href^="#"]').on('click', function (e) {
-          var target = $(this).attr('href');
-          if (target && target.length > 1 && $(target).length) {
-            e.preventDefault();
-            var top = $(target).offset().top - 90;
-            $('html, body').animate({ scrollTop: top }, 450);
-            $menu.slideUp(180);
-            $toggle.attr('aria-expanded', 'false');
-          }
-        });
-
-        // Reveal-on-scroll (respect reduced motion)
-        var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (!reduceMotion && 'IntersectionObserver' in window) {
-          var io = new IntersectionObserver(function (entries) {
-            entries.forEach(function (entry) {
-              if (entry.isIntersecting) {
-                entry.target.classList.add('is-visible');
-                io.unobserve(entry.target);
-              }
-            });
-          }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-
-          $('.reveal').each(function () { io.observe(this); });
-        } else {
-          $('.reveal').addClass('is-visible');
+        if (menuAnimation) {
+          menuAnimation.cancel();
         }
 
+        if (expanded) {
+          menuExpanded = true;
+          menu.classList.remove('hidden');
+          toggle.setAttribute('aria-expanded', 'true');
+        } else if (wasHidden) {
+          menuExpanded = false;
+          toggle.setAttribute('aria-expanded', 'false');
+          return;
+        } else {
+          menuExpanded = false;
+        }
+
+        const targetStyle = window.getComputedStyle(menu);
+        const targetHeight = expanded ? menu.getBoundingClientRect().height : 0;
+        const targetPaddingTop = expanded ? targetStyle.paddingTop : '0px';
+        const targetPaddingBottom = expanded ? targetStyle.paddingBottom : '0px';
+        menuAnimation = menu.animate([
+          {
+            height: `${currentHeight}px`,
+            paddingTop: currentPaddingTop,
+            paddingBottom: currentPaddingBottom,
+            overflow: 'hidden',
+          },
+          {
+            height: `${targetHeight}px`,
+            paddingTop: targetPaddingTop,
+            paddingBottom: targetPaddingBottom,
+            overflow: 'hidden',
+          },
+        ], { duration: 180, easing: 'ease' });
+        menuAnimation.onfinish = function () {
+          if (!expanded) {
+            menu.classList.add('hidden');
+          }
+          toggle.setAttribute('aria-expanded', String(expanded));
+          menuAnimation = null;
+        };
+      }
+
+      // Mobile menu
+      toggle.addEventListener('click', function () {
+        setMenuExpanded(!menuExpanded);
       });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && menuExpanded) {
+          setMenuExpanded(false);
+          toggle.focus();
+        }
+      });
+
+      // Smooth scroll for same-page anchors
+      document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+        link.addEventListener('click', function (event) {
+          if (link.id === 'skip-to-content') {
+            return;
+          }
+          const targetId = link.getAttribute('href').slice(1);
+          const target = document.getElementById(targetId);
+          if (target) {
+            event.preventDefault();
+            const top = target.getBoundingClientRect().top + window.scrollY - 90;
+            window.scrollTo({ top: top, behavior: 'auto' });
+            setMenuExpanded(false);
+          }
+        });
+      });
+
+      // Reveal-on-scroll (respect reduced motion)
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduceMotion && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+        document.querySelectorAll('.reveal').forEach(function (element) {
+          io.observe(element);
+        });
+      } else {
+        document.querySelectorAll('.reveal').forEach(function (element) {
+          element.classList.add('is-visible');
+        });
+      }
     </script>
 </body>
 </html>

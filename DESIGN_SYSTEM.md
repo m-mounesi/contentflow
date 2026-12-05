@@ -64,7 +64,7 @@ These colors are the single source of truth for the website.
 
 **Primary font stack:**
 
-`Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`
+`ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif`
 
 **Monospace font stack:**
 
@@ -158,7 +158,7 @@ The homepage combines editorial impact with a clean content layout.
 - One prominent headline.
 - One short descriptive paragraph.
 - One simple link to the article section.
-- No unnecessary illustrations, gradients, or decorative animations.
+- Keep the existing restrained accent glows subordinate to the content; avoid adding new decorative layers or motion.
 
 **Article section:**
 - Light background.
@@ -180,6 +180,7 @@ Every article card should follow the same structure:
 6. Small directional link.
 
 Keep card spacing, typography, borders, and hover behavior consistent.
+The homepage may retain its existing decorative cover as a featured-card variant; archive and category cards should keep the same content anatomy.
 
 ### 6.3 Article Detail
 
@@ -276,14 +277,15 @@ Code content should be easy to distinguish from prose.
 Version 1 uses:
 
 - Django templates.
-- One shared CSS file.
+- Tailwind CSS utilities configured in `tailwind.config.js`.
+- `tailwind-source.css` compiled to the shared `tailwind.css` stylesheet and served through Django static files.
+- A small set of shared component styles in `base.html`.
 - Django's static files system.
 - Existing views, models, and URL patterns.
 
 Do not introduce:
 
 - Bootstrap.
-- Tailwind CSS.
 - React or another frontend framework.
 - JavaScript for purely visual effects.
 - External font dependencies.

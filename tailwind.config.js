@@ -20,12 +20,13 @@ module.exports = {
       },
       fontFamily: {
         sans: [
-          "Vazirmatn",
           "ui-sans-serif",
           "system-ui",
           "-apple-system",
           "BlinkMacSystemFont",
           "Segoe UI",
+          "Tahoma",
+          "Arial",
           "sans-serif",
         ],
         mono: [

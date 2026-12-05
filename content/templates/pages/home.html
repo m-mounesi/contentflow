@@ -78,7 +78,7 @@
             </div>
             <div class="p-6 md:p-8 flex flex-col flex-1">
               <div class="flex items-center justify-between">
-                <span class="inline-flex w-fit items-center rounded-full bg-accent-soft text-accent text-[11px] font-semibold px-3 py-1">
+                <span class="inline-flex w-fit items-center rounded-full bg-accent-soft text-accent-hover text-[11px] font-semibold px-3 py-1">
                   {{ article.category.name }}
                 </span>
                 <span class="text-xs font-mono text-muted">{{ forloop.counter|stringformat:"02d" }}</span>
@@ -142,7 +142,7 @@
         {% for category in categories %}
           <div class="reveal glass rounded-ds-lg shadow-card p-6 md:p-8">
             <a href="{% url 'content:category_detail' category.slug %}" class="focus-ring -my-3 inline-flex min-h-11 items-center rounded-full hover:text-accent transition-colors">
-              <span class="inline-flex items-center rounded-full bg-accent-soft text-accent text-[11px] font-semibold px-3 py-1">{{ category.name }}</span>
+              <span class="inline-flex items-center rounded-full bg-accent-soft text-accent-hover text-[11px] font-semibold px-3 py-1">{{ category.name }}</span>
             </a>
           </div>
         {% endfor %}

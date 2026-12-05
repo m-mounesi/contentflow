@@ -117,7 +117,7 @@
 
 <body class="min-h-screen flex flex-col bg-bg text-text font-sans leading-[1.7] antialiased overflow-x-hidden">
 
-    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:right-3 focus:z-[100] focus:rounded-md focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white">پرش به محتوا</a>
+    <a id="skip-to-content" href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:right-3 focus:z-[100] focus:rounded-md focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white">پرش به محتوا</a>
 
     <!-- Global decorative blobs -->
     <div class="site-blobs" aria-hidden="true">
@@ -141,7 +141,7 @@
               <a href="#site-footer" class="focus-ring rounded-md text-text/80 hover:text-accent transition-colors">درباره</a>
             </nav>
 
-            <button id="menuToggle" type="button" aria-label="باز کردن منو" aria-expanded="false"
+            <button id="menuToggle" type="button" aria-label="منوی اصلی" aria-expanded="false"
                     class="focus-ring md:hidden inline-flex h-11 w-11 items-center justify-center rounded-ds-md text-ink hover:bg-white/50 transition-colors">
               <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                 <line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/>
@@ -161,7 +161,7 @@
     </header>
 
     <!-- ============ Main ============ -->
-    <main id="main-content" class="flex-1">
+    <main id="main-content" tabindex="-1" class="flex-1">
         {% block content %}{% endblock %}
     </main>
 
@@ -183,7 +183,7 @@
             <a href="#site-footer" class="focus-ring -my-3 inline-flex min-h-11 min-w-11 items-center rounded-sm hover:text-white transition-colors md:my-0 md:min-h-0 md:min-w-0">درباره</a>
           </nav>
         </div>
-        <div class="mt-10 pt-6 border-t border-white/10 flex flex-col md:flex-row md:items-center md:justify-between gap-2 text-xs text-white/40">
+        <div class="mt-10 pt-6 border-t border-white/10 flex flex-col md:flex-row md:items-center md:justify-between gap-2 text-xs text-white/50">
           <span>© {% now "Y" %} ContentFlow. همه حقوق محفوظ است.</span>
           <span>ساخته‌شده با دقت و سادگی.</span>
         </div>
@@ -195,6 +195,7 @@
       const menu = document.getElementById('mobileMenu');
       const toggle = document.getElementById('menuToggle');
       let menuAnimation;
+      let menuExpanded = false;
 
       function setMenuExpanded(expanded) {
         const wasHidden = menu.classList.contains('hidden');
@@ -208,9 +209,15 @@
         }
 
         if (expanded) {
+          menuExpanded = true;
           menu.classList.remove('hidden');
+          toggle.setAttribute('aria-expanded', 'true');
         } else if (wasHidden) {
+          menuExpanded = false;
+          toggle.setAttribute('aria-expanded', 'false');
           return;
+        } else {
+          menuExpanded = false;
         }
 
         const targetStyle = window.getComputedStyle(menu);
@@ -235,20 +242,29 @@
           if (!expanded) {
             menu.classList.add('hidden');
           }
+          toggle.setAttribute('aria-expanded', String(expanded));
           menuAnimation = null;
         };
       }
 
       // Mobile menu
       toggle.addEventListener('click', function () {
-        const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
-        setMenuExpanded(!isExpanded);
-        toggle.setAttribute('aria-expanded', String(!isExpanded));
+        setMenuExpanded(!menuExpanded);
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && menuExpanded) {
+          setMenuExpanded(false);
+          toggle.focus();
+        }
       });
 
       // Smooth scroll for same-page anchors
       document.querySelectorAll('a[href^="#"]').forEach(function (link) {
         link.addEventListener('click', function (event) {
+          if (link.id === 'skip-to-content') {
+            return;
+          }
           const targetId = link.getAttribute('href').slice(1);
           const target = document.getElementById(targetId);
           if (target) {
@@ -256,7 +272,6 @@
             const top = target.getBoundingClientRect().top + window.scrollY - 90;
             window.scrollTo({ top: top, behavior: 'auto' });
             setMenuExpanded(false);
-            toggle.setAttribute('aria-expanded', 'false');
           }
         });
       });

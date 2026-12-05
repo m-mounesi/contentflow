@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load article_formatting %}
 
 {% block title %}{{ article.title }} — ContentFlow{% endblock %}
 
@@ -18,7 +19,11 @@
     <nav class="flex items-center gap-2 text-sm text-muted" aria-label="Breadcrumb">
       <a href="{% url 'content:article_list' %}" class="focus-ring -my-3 inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm hover:text-accent transition-colors md:my-0 md:min-h-0 md:min-w-0">مجله</a>
       <span aria-hidden="true" class="text-border">/</span>
-      <span class="text-text">{% if article.category %}{{ article.category.name }}{% else %}مقاله{% endif %}</span>
+      {% if article.category %}
+        <a href="{% url 'content:category_detail' article.category.slug %}" class="focus-ring -my-3 inline-flex min-h-11 min-w-11 items-center rounded-sm text-text hover:text-accent transition-colors md:my-0 md:min-h-0 md:min-w-0">{{ article.category.name }}</a>
+      {% else %}
+        <span class="text-text">مقاله</span>
+      {% endif %}
     </nav>
 
     <!-- Article header -->
@@ -34,12 +39,12 @@
       <div class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
         {% if article.published_at %}
           <time datetime="{{ article.published_at|date:'c' }}">
-            منتشرشده در {{ article.published_at|date:"F j, Y" }}
+            منتشرشده در {{ article.published_at|date:"M j, Y" }}
           </time>
-        {% endif %}
-        {% if article.updated_at and article.updated_at != article.created_at %}
-          <span class="text-border" aria-hidden="true">·</span>
-          <span>به‌روزرسانی {{ article.updated_at|date:"F j, Y" }}</span>
+          {% if article.updated_at and article.updated_at|date:"Y-m-d" != article.published_at|date:"Y-m-d" %}
+            <span class="text-border" aria-hidden="true">·</span>
+            <span>به‌روزرسانی {{ article.updated_at|date:"M j, Y" }}</span>
+          {% endif %}
         {% endif %}
       </div>
     </header>
@@ -47,7 +52,7 @@
     <!-- Article body -->
     <div class="mt-10 glass-strong rounded-ds-lg shadow-glass p-6 md:p-10">
       <div class="article-body">
-        {{ article.body|linebreaks }}
+        {{ article.body|render_article_body:article.title }}
       </div>
     </div>
 

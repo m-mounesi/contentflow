@@ -1,0 +1,7 @@
+-r requirements.txt
+
+Faker==40.69.0
+bandit==1.9.4
+black==26.10.1
+isort==9.0.2
+ruff==0.17.2

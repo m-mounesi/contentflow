@@ -8,7 +8,7 @@ node_modules/
 # Environment variables and secrets
 .env
 .env.*
-!.env.exemple
+!.env.example
 
 # Django
 db.sqlite3
@@ -26,3 +26,4 @@ staticfiles/
 __pycache__/
 *.py[cod]
 
+db.sqlite3.backup

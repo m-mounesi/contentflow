@@ -78,9 +78,12 @@
             </div>
             <div class="p-6 md:p-8 flex flex-col flex-1">
               <div class="flex items-center justify-between">
-                <span class="inline-flex w-fit items-center rounded-full bg-accent-soft text-accent-hover text-[11px] font-semibold px-3 py-1">
-                  {{ article.category.name }}
-                </span>
+
+                <a href="{% url 'content:category_detail' slug=article.category.slug %}"
+                    class="focus-ring inline-flex w-fit items-center rounded-full bg-accent-soft text-accent-hover text-[11px] font-semibold px-3 py-1 hover:bg-accent/15 transition-colors">
+                          {{ article.category.name }}
+                </a>
+
                 <span class="text-xs font-mono text-muted">{{ forloop.counter|stringformat:"02d" }}</span>
               </div>
               <h3 class="mt-4 text-xl md:text-[22px] font-bold leading-snug tracking-tight text-ink">

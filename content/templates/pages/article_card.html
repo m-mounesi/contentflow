@@ -2,9 +2,10 @@
 
 <article class="group glass rounded-ds-lg shadow-card p-6 md:p-8 flex flex-col transition-all duration-300 hover:shadow-card-hover hover:-translate-y-1">
   <div class="flex items-center justify-between">
-    <span class="inline-flex w-fit items-center rounded-full bg-accent-soft text-accent-hover text-[11px] font-semibold px-3 py-1">
-      {{ article.category.name }}
-    </span>
+    <a href="{% url 'content:category_detail' slug=article.category.slug %}"
+   class="focus-ring inline-flex w-fit items-center rounded-full bg-accent-soft text-accent-hover text-[11px] font-semibold px-3 py-1 hover:bg-accent/15 transition-colors">
+            {{ article.category.name }}
+    </a>
     <span class="text-xs font-mono text-muted">{{ forloop.counter|stringformat:"02d" }}</span>
   </div>
   <h2 class="mt-4 text-xl md:text-[22px] font-bold leading-snug tracking-tight text-ink">

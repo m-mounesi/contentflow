@@ -141,11 +141,16 @@
     </div>
 
     {% if categories %}
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
         {% for category in categories %}
-          <div class="reveal glass rounded-ds-lg shadow-card p-6 md:p-8">
-            <a href="{% url 'content:category_detail' category.slug %}" class="focus-ring -my-3 inline-flex min-h-11 items-center rounded-full hover:text-accent transition-colors">
-              <span class="inline-flex items-center rounded-full bg-accent-soft text-accent-hover text-[11px] font-semibold px-3 py-1">{{ category.name }}</span>
+          <div class="reveal min-w-0">
+            <a href="{% url 'content:category_detail' category.slug %}" class="focus-ring group relative isolate flex h-full flex-col overflow-hidden rounded-ds-lg bg-category-glass/95 p-6 md:p-8 backdrop-blur-xl motion-safe:transition-colors hover:bg-category-glass/90 focus-visible:bg-category-glass/90">
+              <span class="pointer-events-none absolute -top-12 inset-x-0 -z-10 h-40 rounded-full bg-accent-soft/25 blur-3xl" aria-hidden="true"></span>
+              <span class="font-mono text-xs text-accent-soft/80" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
+              <h3 class="mt-6 text-xl font-bold leading-relaxed text-white break-words group-hover:text-accent-soft">{{ category.name }}</h3>
+              <span class="mt-6 flex items-center justify-between gap-3 pt-4 text-sm font-semibold text-accent-soft" aria-hidden="true">
+                <span>مشاهده مقالات</span><span>←</span>
+              </span>
             </a>
           </div>
         {% endfor %}

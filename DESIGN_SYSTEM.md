@@ -33,7 +33,7 @@ These colors are the single source of truth for the website.
 
 | Token | Value | Purpose |
 |---|---|---|
-| `--color-bg` | `#F7F7F5` | Main page background |
+| `--color-bg` | `#F2F0EB` | Light warm stone main page background |
 | `--color-surface` | `#FFFFFF` | Cards and content surfaces |
 | `--color-surface-soft` | `#F0F0ED` | Subtle backgrounds |
 | `--color-ink` | `#171717` | Hero, footer, strong text |
@@ -43,6 +43,7 @@ These colors are the single source of truth for the website.
 | `--color-accent` | `#6258E8` | Links and primary accents |
 | `--color-accent-hover` | `#4E45CC` | Accent hover state |
 | `--color-accent-soft` | `#EEEDFF` | Subtle accent backgrounds |
+| `--color-category-glass` | `#28263F` | Muted indigo glass for homepage categories |
 | `--color-code-bg` | `#191A22` | Code block background |
 | `--color-code-text` | `#F2F2F5` | Code block text |
 | `--color-danger` | `#B42318` | Error states |
@@ -181,6 +182,15 @@ Every article card should follow the same structure:
 
 Keep card spacing, typography, borders, and hover behavior consistent.
 The homepage may retain its existing decorative cover as a featured-card variant; archive and category cards should keep the same content anatomy.
+
+### Category Cards
+
+- Use muted indigo translucent surfaces (`category-glass` at 95% opacity) with restrained background blur and a diffused lavender highlight (`accent-soft` at 25% opacity).
+- Use white titles and light lavender secondary text for contrast against the tinted glass.
+- Use the standard large radius without borders or drop shadows; gently brighten surfaces on hover and keyboard focus.
+- Display a small index, a prominent category heading, and an article navigation cue.
+- Make the entire card a keyboard-accessible link with subtle hover emphasis.
+- Use one column on mobile, two from `640px`, and four from `1024px`.
 
 ### 6.3 Article Detail
 

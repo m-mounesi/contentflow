@@ -198,6 +198,7 @@
       let menuExpanded = false;
 
       function setMenuExpanded(expanded) {
+        toggle.setAttribute('aria-expanded', String(expanded));
         const wasHidden = menu.classList.contains('hidden');
         const currentHeight = wasHidden ? 0 : menu.getBoundingClientRect().height;
         const currentStyle = window.getComputedStyle(menu);
@@ -250,6 +251,15 @@
       // Mobile menu
       toggle.addEventListener('click', function () {
         setMenuExpanded(!menuExpanded);
+      });
+
+      menu.addEventListener('click', function (event) {
+        if (event.target.closest('a') && menuExpanded) {
+          setMenuExpanded(false);
+          if (menu.contains(document.activeElement)) {
+            toggle.focus({ preventScroll: true });
+          }
+        }
       });
 
       document.addEventListener('keydown', function (event) {

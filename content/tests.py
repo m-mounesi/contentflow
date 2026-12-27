@@ -2,13 +2,23 @@ from datetime import datetime, timedelta
 
 from django.db import IntegrityError, transaction
 from django.db.models.deletion import ProtectedError
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateformat import format as date_format
 
 from .models import Article, Category
 from .templatetags.article_formatting import _safe_link_target, render_article_body
+
+
+class ArticleDirectionTests(SimpleTestCase):
+    def test_paragraphs_and_quotes_choose_direction_independently(self):
+        rendered = str(render_article_body(
+            "English with فارسی.\n\nمتن فارسی با English.\n\n> نقل قول فارسی."
+        ))
+        self.assertIn('<p dir="auto">English with فارسی.</p>', rendered)
+        self.assertIn('<p dir="auto">متن فارسی با English.</p>', rendered)
+        self.assertIn('<blockquote><p dir="auto">نقل قول فارسی.</p></blockquote>', rendered)
 
 
 class CategoryModelTests(TestCase):
@@ -352,7 +362,7 @@ class ArticleViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(
             response,
-            '<p>A <strong>bold</strong> paragraph with <code>inline()</code> and '
+            '<p dir="auto">A <strong>bold</strong> paragraph with <code>inline()</code> and '
             '<a href="https://example.com">a safe link</a>.</p>',
             html=True,
         )
@@ -370,7 +380,7 @@ class ArticleViewTests(TestCase):
         )
         self.assertContains(
             response,
-            "<p>Raw HTML: &lt;script&gt;alert(2)&lt;/script&gt;</p>",
+            '<p dir="auto">Raw HTML: &lt;script&gt;alert(2)&lt;/script&gt;</p>',
             html=True,
         )
         self.assertNotContains(response, "<h2>Django Basics</h2>", html=True)

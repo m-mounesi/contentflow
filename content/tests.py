@@ -1,14 +1,310 @@
 from datetime import datetime, timedelta
+from io import BytesIO
+from html.parser import HTMLParser
+
+from django.contrib.auth import get_user_model
+from django.contrib.admin.sites import AdminSite
+from django.core.paginator import Paginator
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.files.storage import InMemoryStorage
+from django.forms import modelform_factory
+from PIL import Image
 
 from django.db import IntegrityError, transaction
 from django.db.models.deletion import ProtectedError
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateformat import format as date_format
 
-from .models import Article, Category
+from .models import Article, Category, article_featured_image_path
+from .admin import ArticleAdmin, ArticleAdminForm
 from .templatetags.article_formatting import _safe_link_target, render_article_body
+
+
+class FeaturedImageModelTests(SimpleTestCase):
+    def test_existing_article_defaults_remain_optional(self):
+        article = Article(title='Existing article')
+        self.assertFalse(article.featured_image)
+        self.assertEqual(article.featured_image_alt, '')
+        for name in ('featured_image', 'featured_image_alt'):
+            field = Article._meta.get_field(name)
+            self.assertTrue(field.blank)
+            self.assertFalse(field.null)
+
+    def test_upload_path_is_unique_and_does_not_expose_original_name(self):
+        first = article_featured_image_path(Article(), 'private-title.JPEG')
+        second = article_featured_image_path(Article(), 'private-title.JPEG')
+        self.assertNotEqual(first, second)
+        self.assertRegex(first, r'^articles/featured/\d{4}/\d{2}/[0-9a-f]{32}\.jpg$')
+        self.assertNotIn('private-title', first)
+
+    def test_alt_text_accepts_persian_and_english_and_limits_length(self):
+        field = Article._meta.get_field('featured_image_alt')
+        for description in ('A mountain landscape', 'منظره کوهستان', ''):
+            self.assertEqual(field.clean(description, Article()), description)
+        from django.core.exceptions import ValidationError
+        with self.assertRaises(ValidationError):
+            field.clean('x' * 256, Article())
+
+
+class FeaturedImageAdminTests(SimpleTestCase):
+    def setUp(self):
+        # Exercise the actual admin form's image controls without database fields.
+        self.form_class = modelform_factory(
+            Article, form=ArticleAdminForm,
+            fields=('featured_image', 'featured_image_alt'),
+        )
+
+    def upload(self, image_format='PNG', size=(8, 8), name=None):
+        stream = BytesIO()
+        Image.new('RGB', size).save(stream, format=image_format)
+        return SimpleUploadedFile(name or f'image.{image_format.lower()}', stream.getvalue())
+
+    def test_supported_formats_and_alt_text(self):
+        for image_format in ('JPEG', 'PNG', 'WEBP'):
+            for description in ('منظره کوهستان', 'Mountain landscape', '', '   '):
+                with self.subTest(format=image_format, description=description):
+                    form = self.form_class(
+                        data={'featured_image_alt': description},
+                        files={'featured_image': self.upload(image_format)},
+                    )
+                    self.assertTrue(form.is_valid(), form.errors)
+                    article = form.save(commit=False)
+                    self.assertEqual(article.featured_image_alt, description.strip())
+                    self.assertTrue(article.featured_image)
+
+    def test_no_upload_retains_existing_image_and_clear_removes_alt_text(self):
+        for clear in (False, True):
+            article = Article(featured_image='existing.png', featured_image_alt='Old description')
+            data = {'featured_image_alt': 'Old description'}
+            if clear:
+                data['featured_image-clear'] = 'on'
+            form = self.form_class(data=data, instance=article)
+            self.assertTrue(form.is_valid(), form.errors)
+            result = form.save(commit=False)
+            self.assertEqual(bool(result.featured_image), not clear)
+            self.assertEqual(result.featured_image_alt, '' if clear else 'Old description')
+
+    def test_replacement_and_rejected_replacement(self):
+        for valid in (False, True):
+            article = Article(featured_image='existing.png')
+            upload = self.upload() if valid else SimpleUploadedFile('broken.png', b'not an image')
+            form = self.form_class(data={}, files={'featured_image': upload}, instance=article)
+            self.assertEqual(form.is_valid(), valid)
+            self.assertEqual(article.featured_image.name, 'image.png' if valid else 'existing.png')
+
+    def test_invalid_uploads_are_rejected(self):
+        oversized = SimpleUploadedFile('oversized.png', b'\0' * (5 * 1024 * 1024 + 1))
+        for upload in (
+            oversized, self.upload(size=(4097, 1)), self.upload('GIF'),
+            self.upload(name='wrong.jpg'),
+            SimpleUploadedFile('image.svg', b'<svg></svg>'),
+        ):
+            form = self.form_class(data={}, files={'featured_image': upload})
+            self.assertFalse(form.is_valid())
+            self.assertIn('featured_image', form.errors)
+
+    def test_animated_image_is_rejected(self):
+        stream = BytesIO()
+        Image.new('RGB', (8, 8), 'red').save(
+            stream, format='PNG', save_all=True,
+            append_images=[Image.new('RGB', (8, 8), 'blue')], duration=100, loop=0,
+        )
+        form = self.form_class(data={}, files={
+            'featured_image': SimpleUploadedFile('animated.png', stream.getvalue()),
+        })
+        self.assertFalse(form.is_valid())
+
+    def test_truncated_image_and_overlong_alt_are_rejected(self):
+        upload = self.upload('JPEG')
+        form = self.form_class(data={}, files={
+            'featured_image': SimpleUploadedFile('truncated.jpg', upload.read()[:-20]),
+        })
+        self.assertFalse(form.is_valid())
+        self.assertIn('featured_image', form.errors)
+        form = self.form_class(data={'featured_image_alt': 'x' * 256})
+        self.assertFalse(form.is_valid())
+        self.assertIn('featured_image_alt', form.errors)
+
+    def test_simultaneous_clear_and_upload_is_rejected(self):
+        article = Article(featured_image='existing.png')
+        form = self.form_class(
+            data={'featured_image-clear': 'on'},
+            files={'featured_image': self.upload()}, instance=article,
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn('featured_image', form.errors)
+        self.assertEqual(article.featured_image.name, 'existing.png')
+
+    def test_preview_uses_storage_and_escapes_alt_text(self):
+        model_admin = ArticleAdmin(Article, AdminSite())
+        article = Article()
+        self.assertEqual(model_admin.featured_image_preview(article), 'No featured image.')
+        article.featured_image = 'missing.png'
+        article.featured_image.storage = InMemoryStorage()
+        self.assertIn('unavailable', model_admin.featured_image_preview(article))
+        article.featured_image.storage.save('missing.png', self.upload())
+        article.featured_image_alt = '<script>alert(1)</script>'
+        preview = model_admin.featured_image_preview(article)
+        self.assertIn('<img ', preview)
+        self.assertIn('&lt;script&gt;', preview)
+        self.assertNotIn('<script>', preview)
+
+
+class FeaturedImageTemplateTests(SimpleTestCase):
+    def test_public_templates_with_optional_images_and_alt_text(self):
+        class ImageParser(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.images = []
+
+            def handle_starttag(self, tag, attrs):
+                if tag == 'img':
+                    self.images.append(dict(attrs))
+
+        category = Category(name='فناوری', slug='technology')
+        for page in ('home', 'article_list', 'category_detail', 'article_detail'):
+            for image in ('', 'articles/featured/missing.png'):
+                for alt in ('منظره کوهستان', 'A mountain', '', '   ', '<script>"&'):
+                    with self.subTest(page=page, image=image, alt=alt):
+                        article = Article(
+                            title='عنوان English', slug='sample', body='متن فارسی\n\nEnglish.',
+                            category=category, featured_image=image, featured_image_alt=alt,
+                        )
+                        html = render_to_string(f'pages/{page}.html', {
+                            'article': article, 'articles': [article], 'categories': [category],
+                            'category': category, 'page_obj': Paginator([article], 10).page(1),
+                        })
+                        parser = ImageParser()
+                        parser.feed(html)
+                        self.assertEqual(len(parser.images), int(bool(image)))
+                        self.assertIn('dir="rtl"', html)
+                        if image:
+                            attributes = parser.images[0]
+                            self.assertEqual(attributes['alt'], alt.strip())
+                            self.assertTrue(attributes['src'].endswith(image))
+                            self.assertEqual(attributes['loading'], 'eager' if page == 'article_detail' else 'lazy')
+                            self.assertIn('data-featured-image', attributes)
+
+    def test_mixed_listing_preserves_article_links_and_text_only_card(self):
+        category = Category(name='فناوری', slug='technology')
+        articles = [Article(title=f'Article {i}', slug=f'article-{i}', body='Text', category=category,
+                            featured_image='cover.png' if i == 0 else '') for i in range(2)]
+        html = render_to_string('pages/article_list.html', {
+            'page_obj': Paginator(articles, 10).page(1),
+        })
+        self.assertEqual(html.count('data-featured-image>'), 1)
+        for article in articles:
+            self.assertIn(reverse('content:article_detail', args=[article.slug]), html)
+            self.assertIn(article.title, html)
+
+    def test_feature_migration_preserves_existing_model_state(self):
+        from django.db.migrations.loader import MigrationLoader
+        loader = MigrationLoader(None)
+        before = loader.project_state([('content', '0002_article_published_at')])
+        after = loader.project_state([('content', '0003_article_featured_image_and_alt')])
+        original = before.models['content', 'article']
+        updated = after.models['content', 'article']
+        self.assertEqual(set(updated.fields) - set(original.fields),
+                         {'featured_image', 'featured_image_alt'})
+        for name, field in original.fields.items():
+            self.assertEqual(field.deconstruct(), updated.fields[name].deconstruct())
+        self.assertEqual(original.options, updated.options)
+
+
+@override_settings(SECURE_SSL_REDIRECT=False, TIME_ZONE='UTC', STORAGES={
+    'default': {'BACKEND': 'django.core.files.storage.InMemoryStorage'},
+    'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+})
+class FeaturedImagePersistenceTests(TestCase):
+    """Requires an explicitly approved isolated database with the new migration."""
+
+    def setUp(self):
+        self.category = Category.objects.create(name='Technology', slug='technology')
+        self.article = Article.objects.create(
+            title='Published article', slug='published', body='Article body',
+            category=self.category, status=Article.Status.PUBLISHED,
+            published_at=timezone.now().replace(microsecond=0),
+        )
+
+    def upload(self, name='cover.png'):
+        stream = BytesIO()
+        Image.new('RGB', (8, 8)).save(stream, format='PNG')
+        return SimpleUploadedFile(name, stream.getvalue(), content_type='image/png')
+
+    def test_image_and_alt_partial_saves_preserve_publication_metadata(self):
+        published_at = self.article.published_at
+        self.article.featured_image = self.upload()
+        self.article.featured_image_alt = 'منظره کوهستان'
+        self.article.save(update_fields=['featured_image', 'featured_image_alt'])
+        self.article.refresh_from_db()
+        self.assertEqual(self.article.published_at, published_at)
+        self.assertEqual(self.article.featured_image_alt, 'منظره کوهستان')
+        self.assertTrue(self.article.featured_image.storage.exists(self.article.featured_image.name))
+        self.article.featured_image_alt = 'Mountain'
+        name = self.article.featured_image.name
+        self.article.save(update_fields=['featured_image_alt'])
+        self.article.refresh_from_db()
+        self.assertEqual(self.article.featured_image.name, name)
+        self.assertEqual(self.article.published_at, published_at)
+
+    def test_admin_upload_replace_invalid_replace_and_clear(self):
+        user = get_user_model().objects.create_superuser(
+            username='image-admin', email='admin@example.test', password='test-password',
+        )
+        self.client.force_login(user)
+        url = reverse('admin:content_article_change', args=[self.article.pk])
+        data = {
+            'title': self.article.title, 'slug': self.article.slug,
+            'category': self.category.pk, 'body': self.article.body,
+            'status': Article.Status.PUBLISHED, 'featured_image_alt': 'A mountain',
+            'published_at_0': self.article.published_at.date().isoformat(),
+            'published_at_1': self.article.published_at.time().isoformat(),
+        }
+        published_at = self.article.published_at
+        names = []
+        for _ in range(2):
+            response = self.client.post(url, {**data, 'featured_image': self.upload()})
+            self.assertEqual(response.status_code, 302)
+            self.article.refresh_from_db()
+            names.append(self.article.featured_image.name)
+            self.assertEqual(self.article.featured_image_alt, 'A mountain')
+        self.assertNotEqual(*names)
+        response = self.client.post(url, {
+            **data, 'featured_image': SimpleUploadedFile('broken.png', b'invalid'),
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('featured_image', response.context['adminform'].form.errors)
+        self.article.refresh_from_db()
+        self.assertEqual(self.article.featured_image.name, names[-1])
+        response = self.client.post(url, {**data, 'featured_image-clear': 'on'})
+        self.assertEqual(response.status_code, 302)
+        self.article.refresh_from_db()
+        self.assertFalse(self.article.featured_image)
+        self.assertEqual(self.article.featured_image_alt, '')
+        self.assertEqual(self.article.published_at, published_at)
+        self.assertTrue(self.article.featured_image.storage.exists(names[0]))
+
+    def test_admin_upload_requires_permission(self):
+        url = reverse('admin:content_article_change', args=[self.article.pk])
+        self.assertEqual(self.client.post(url, {'featured_image': self.upload()}).status_code, 302)
+        user = get_user_model().objects.create_user(username='staff', is_staff=True)
+        self.client.force_login(user)
+        self.assertEqual(self.client.post(url, {'featured_image': self.upload()}).status_code, 403)
+        self.article.refresh_from_db()
+        self.assertFalse(self.article.featured_image)
+
+
+class ArticleDirectionTests(SimpleTestCase):
+    def test_paragraphs_and_quotes_choose_direction_independently(self):
+        rendered = str(render_article_body(
+            "English with فارسی.\n\nمتن فارسی با English.\n\n> نقل قول فارسی."
+        ))
+        self.assertIn('<p dir="auto">English with فارسی.</p>', rendered)
+        self.assertIn('<p dir="auto">متن فارسی با English.</p>', rendered)
+        self.assertIn('<blockquote><p dir="auto">نقل قول فارسی.</p></blockquote>', rendered)
 
 
 class CategoryModelTests(TestCase):
@@ -352,7 +648,7 @@ class ArticleViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(
             response,
-            '<p>A <strong>bold</strong> paragraph with <code>inline()</code> and '
+            '<p dir="auto">A <strong>bold</strong> paragraph with <code>inline()</code> and '
             '<a href="https://example.com">a safe link</a>.</p>',
             html=True,
         )
@@ -370,7 +666,7 @@ class ArticleViewTests(TestCase):
         )
         self.assertContains(
             response,
-            "<p>Raw HTML: &lt;script&gt;alert(2)&lt;/script&gt;</p>",
+            '<p dir="auto">Raw HTML: &lt;script&gt;alert(2)&lt;/script&gt;</p>',
             html=True,
         )
         self.assertNotContains(response, "<h2>Django Basics</h2>", html=True)

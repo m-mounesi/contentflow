@@ -82,7 +82,7 @@ def _render_article_body(value, title=""):
 
     def flush_paragraph():
         if paragraph:
-            blocks.append(f"<p>{_render_inline(' '.join(paragraph))}</p>")
+            blocks.append(f'<p dir="auto">{_render_inline(" ".join(paragraph))}</p>')
             paragraph.clear()
 
     def flush_list():
@@ -145,7 +145,7 @@ def _render_article_body(value, title=""):
                     break
                 quote_lines.append(quote_line.group(1).strip())
                 index += 1
-            blocks.append(f"<blockquote><p>{_render_inline(' '.join(quote_lines))}</p></blockquote>")
+            blocks.append(f'<blockquote><p dir="auto">{_render_inline(" ".join(quote_lines))}</p></blockquote>')
             first_content = False
             continue
 

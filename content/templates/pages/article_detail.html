@@ -49,6 +49,12 @@
       </div>
     </header>
 
+    {% if article.featured_image %}
+      <div class="mt-8 overflow-hidden rounded-ds-lg" data-featured-image-container="detail">
+        {% include "pages/featured_image.html" with image_class="block h-auto w-full" image_loading="eager" %}
+      </div>
+    {% endif %}
+
     <!-- Article body -->
     <div class="mt-10 glass-strong rounded-ds-lg shadow-glass p-6 md:p-10">
       <div class="article-body">

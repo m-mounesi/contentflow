@@ -4,7 +4,7 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        bg: "#F7F7F5",
+        bg: "#F2F0EB",
         surface: "#FFFFFF",
         "surface-soft": "#F0F0ED",
         ink: "#171717",
@@ -14,6 +14,7 @@ module.exports = {
         accent: "#6258E8",
         "accent-hover": "#4E45CC",
         "accent-soft": "#EEEDFF",
+        "category-glass": "#28263F",
         "code-bg": "#191A22",
         "code-text": "#F2F2F5",
         danger: "#B42318",

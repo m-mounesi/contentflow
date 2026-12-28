@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#F7F7F5">
+    <meta name="theme-color" content="#F2F0EB">
 
     <title>{% block title %}ContentFlow — ایده‌هایی برای توسعه‌دهندگان کنجکاو{% endblock %}</title>
 
@@ -185,19 +185,42 @@
         </div>
         <div class="mt-10 pt-6 border-t border-white/10 flex flex-col md:flex-row md:items-center md:justify-between gap-2 text-xs text-white/50">
           <span>© {% now "Y" %} ContentFlow. همه حقوق محفوظ است.</span>
-          <span>ساخته‌شده با دقت و سادگی.</span>
+          <span>ساخته‌شده با دقت و سادگی</span>
         </div>
       </div>
     </footer>
 
     <!-- Global scripts -->
     <script>
+      // Restore the cover fallback or remove unavailable image regions.
+      function hideUnavailableFeaturedImage(image) {
+        const container = image.closest('[data-featured-image-container]');
+        if (container && container.dataset.featuredImageContainer !== 'home') {
+          container.hidden = true;
+        } else {
+          image.hidden = true;
+        }
+      }
+
+      document.addEventListener('error', function (event) {
+        if (event.target.matches && event.target.matches('img[data-featured-image]')) {
+          hideUnavailableFeaturedImage(event.target);
+        }
+      }, true);
+
+      document.querySelectorAll('img[data-featured-image]').forEach(function (image) {
+        if (image.complete && image.naturalWidth === 0) {
+          hideUnavailableFeaturedImage(image);
+        }
+      });
+
       const menu = document.getElementById('mobileMenu');
       const toggle = document.getElementById('menuToggle');
       let menuAnimation;
       let menuExpanded = false;
 
       function setMenuExpanded(expanded) {
+        toggle.setAttribute('aria-expanded', String(expanded));
         const wasHidden = menu.classList.contains('hidden');
         const currentHeight = wasHidden ? 0 : menu.getBoundingClientRect().height;
         const currentStyle = window.getComputedStyle(menu);
@@ -250,6 +273,15 @@
       // Mobile menu
       toggle.addEventListener('click', function () {
         setMenuExpanded(!menuExpanded);
+      });
+
+      menu.addEventListener('click', function (event) {
+        if (event.target.closest('a') && menuExpanded) {
+          setMenuExpanded(false);
+          if (menu.contains(document.activeElement)) {
+            toggle.focus({ preventScroll: true });
+          }
+        }
       });
 
       document.addEventListener('keydown', function (event) {

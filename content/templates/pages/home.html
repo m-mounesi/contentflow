@@ -60,21 +60,20 @@
       <div>
         <p class="text-[11px] font-semibold tracking-[0.2em] text-muted uppercase">دفترچه</p>
         <h2 class="mt-2 text-3xl md:text-4xl font-black tracking-tight text-ink">
-          آخرین مقالات<span class="text-accent">.</span>
+          آخرین مقالات<span class="text-accent"></span>
         </h2>
       </div>
-      <p class="text-muted text-sm md:text-base max-w-xs leading-relaxed">
-        ایده‌هایی که ارزش درنگ دارند.
-      </p>
+      
     </div>
 
     {% if articles %}
       <div class="grid grid-cols-1 min-[640px]:grid-cols-2 min-[900px]:grid-cols-3 gap-5 md:gap-6">
         {% for article in articles %}
           <article class="reveal group glass rounded-ds-lg shadow-card hover:shadow-card-hover transition-all duration-300 hover:-translate-y-1 flex flex-col overflow-hidden">
-            <div class="relative aspect-[16/10] overflow-hidden rounded-t-ds-lg bg-gradient-to-br from-accent-soft via-white to-accent/20" aria-hidden="true">
-              <div class="absolute -top-10 -left-8 h-40 w-40 rounded-full bg-accent/15 blur-2xl"></div>
-              <div class="absolute bottom-4 right-5 text-5xl font-black tracking-tight text-accent/20">CF</div>
+            <div class="relative aspect-[16/10] overflow-hidden rounded-t-ds-lg bg-gradient-to-br from-accent-soft via-white to-accent/20" data-featured-image-container="home">
+              <div class="absolute -top-10 -left-8 h-40 w-40 rounded-full bg-accent/15 blur-2xl" aria-hidden="true"></div>
+              <div class="absolute bottom-4 right-5 text-5xl font-black tracking-tight text-accent/20" aria-hidden="true">CF</div>
+              {% include "pages/featured_image.html" with image_class="absolute inset-0 h-full w-full object-cover" %}
             </div>
             <div class="p-6 md:p-8 flex flex-col flex-1">
               <div class="flex items-center justify-between">

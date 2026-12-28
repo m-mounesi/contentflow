@@ -1,5 +1,15 @@
+from pathlib import PurePath
+from uuid import uuid4
+
 from django.db import models
 from django.utils import timezone
+
+
+def article_featured_image_path(instance, filename):
+    extension = PurePath(filename).suffix.lower()
+    if extension == '.jpeg':
+        extension = '.jpg'
+    return f'articles/featured/{timezone.now():%Y/%m}/{uuid4().hex}{extension}'
 
 
 class Category(models.Model):
@@ -23,6 +33,12 @@ class Article(models.Model):
     title = models.CharField(max_length=200)
     slug = models.SlugField(max_length=220, unique=True)
     body = models.TextField()
+    featured_image = models.ImageField(
+        upload_to=article_featured_image_path,
+        blank=True,
+        default='',
+    )
+    featured_image_alt = models.CharField(max_length=255, blank=True, default='')
 
     category = models.ForeignKey(
         Category,

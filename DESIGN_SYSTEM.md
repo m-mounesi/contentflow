@@ -183,6 +183,16 @@ Every article card should follow the same structure:
 Keep card spacing, typography, borders, and hover behavior consistent.
 The homepage may retain its existing decorative cover as a featured-card variant; archive and category cards should keep the same content anatomy.
 
+#### Featured images
+
+- Featured images are optional. Use centered, cropped `16:10` covers on article cards.
+- Preserve the homepage decorative CF cover when no image is supplied or loading fails.
+- Archive and category cards without images retain their text-only presentation. Hide failed image regions.
+- Use existing spacing and radius tokens. Preserve current grids, links and focus states.
+- Place detail images after publication metadata and before the article body, within the `740px` reading column. Preserve their natural proportions.
+- Render the administrator's alternative text with normal HTML escaping. Empty alternative text marks decorative images. Keep meaningful images outside containers hidden from assistive technology.
+- Lazy-load card images. Load the detail image eagerly. Image failures must not trigger repeated requests.
+
 ### Category Cards
 
 - Use muted indigo translucent surfaces (`category-glass` at 95% opacity) with restrained background blur and a diffused lavender highlight (`accent-soft` at 25% opacity).

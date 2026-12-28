@@ -1,6 +1,11 @@
 {% load article_formatting %}
 
 <article class="group glass rounded-ds-lg shadow-card p-6 md:p-8 flex flex-col transition-all duration-300 hover:shadow-card-hover hover:-translate-y-1">
+  {% if article.featured_image %}
+    <div class="mb-6 aspect-[16/10] overflow-hidden rounded-ds-md" data-featured-image-container="card">
+      {% include "pages/featured_image.html" with image_class="h-full w-full object-cover" %}
+    </div>
+  {% endif %}
   <div class="flex items-center justify-between">
     <a href="{% url 'content:category_detail' slug=article.category.slug %}"
    class="focus-ring inline-flex w-fit items-center rounded-full bg-accent-soft text-accent-hover text-[11px] font-semibold px-3 py-1 hover:bg-accent/15 transition-colors">

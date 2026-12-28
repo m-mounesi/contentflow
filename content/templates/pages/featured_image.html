@@ -1,0 +1,8 @@
+{% if article.featured_image %}
+  <img src="{{ article.featured_image.url }}"
+       alt="{{ article.featured_image_alt.strip|default:'' }}"
+       class="{{ image_class }}"
+       loading="{{ image_loading|default:'lazy' }}"
+       decoding="async"
+       data-featured-image>
+{% endif %}
